@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="3460" viewBox="0 0 1800 3460" role="img" aria-labelledby="title desc">
+  <title id="title">Morning Coffee project flow</title>
+  <desc id="desc">A detailed map of the working Shopify Celery task, code that exists but is not yet connected, and planned scheduling, attribution, API, and React dashboard stages.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#52708b"/></marker>
+    <marker id="arrowAmber" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#d28b22"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172b3d}
+      .title{font-size:42px;font-weight:700;fill:#102a43}
+      .subtitle{font-size:20px;fill:#52677a}
+      .section{font-size:25px;font-weight:700;fill:#102a43}
+      .head{font-size:21px;font-weight:700}
+      .body{font-size:18px;fill:#34495e}
+      .small{font-size:16px;fill:#52677a}
+      .code{font-family:Consolas,Menlo,monospace;font-size:16px;fill:#23384c}
+      .done{fill:#e8f5ef;stroke:#27815c;stroke-width:2.5}
+      .built{fill:#eaf2fa;stroke:#477ca8;stroke-width:2.5}
+      .planned{fill:#fff8e9;stroke:#d28b22;stroke-width:2.5;stroke-dasharray:10 7}
+      .panel{fill:#fff;stroke:#d4dee7;stroke-width:2}
+      .line{stroke:#52708b;stroke-width:3;fill:none;marker-end:url(#arrow)}
+      .linePlanned{stroke:#d28b22;stroke-width:3;fill:none;stroke-dasharray:9 7;marker-end:url(#arrowAmber)}
+      .badge{font-size:15px;font-weight:700;letter-spacing:.5px}
+    </style>
+  </defs>
+  <rect width="1800" height="3460" fill="#f4f7fa"/>
+  <text x="75" y="72" class="title">Morning Coffee — project flow</text>
+  <text x="78" y="112" class="subtitle">Where calls happen, where code lives, and what is built versus planned</text>
+  <text x="78" y="145" class="small">Status based on the current backend files and the successful Celery run shared in this conversation.</text>
+
+  <rect x="75" y="170" width="28" height="20" rx="5" class="done"/><text x="114" y="186" class="small">Verified working</text>
+  <rect x="310" y="170" width="28" height="20" rx="5" class="built"/><text x="349" y="186" class="small">Code exists, but this path does not call it yet</text>
+  <rect x="780" y="170" width="28" height="20" rx="5" class="planned"/><text x="819" y="186" class="small">Planned / not built</text>
+
+  <rect x="55" y="215" width="1690" height="1490" rx="24" class="panel"/>
+  <text x="90" y="260" class="section">1. Current working path: queue one Shopify raw-response job</text>
+
+  <text x="95" y="304" class="head">Celery startup and task registration (worker terminal)</text>
+  <rect x="90" y="325" width="360" height="145" rx="16" class="built"/>
+  <text x="112" y="360" class="head">Django loads Celery</text>
+  <text x="112" y="394" class="code">backend/config/__init__.py</text>
+  <text x="112" y="424" class="body">imports celery_app</text>
+  <path d="M450 397 H490" class="line"/>
+  <rect x="500" y="325" width="390" height="145" rx="16" class="built"/>
+  <text x="522" y="360" class="head">Create app + discover tasks</text>
+  <text x="522" y="394" class="code">backend/config/celery.py</text>
+  <text x="522" y="424" class="body">Celery("config"); autodiscover_tasks()</text>
+  <path d="M890 397 H930" class="line"/>
+  <rect x="940" y="325" width="340" height="145" rx="16" class="built"/>
+  <text x="962" y="360" class="head">Register task</text>
+  <text x="962" y="394" class="code">backend/orders/tasks.py</text>
+  <text x="962" y="424" class="body">@shared_task function</text>
+  <path d="M1280 397 H1320" class="line"/>
+  <rect x="1330" y="325" width="370" height="145" rx="16" class="done"/>
+  <text x="1352" y="360" class="head">Worker listens to Redis</text>
+  <text x="1352" y="394" class="code">celery -A config worker</text>
+  <text x="1352" y="424" class="body">Windows: --pool=solo</text>
+
+  <text x="95" y="520" class="head">One job's method-call flow</text>
+  <rect x="145" y="545" width="1510" height="118" rx="16" class="done"/>
+  <text x="180" y="582" class="head">A. You enqueue the task</text>
+  <text x="180" y="615" class="code">backend PowerShell → manage.py shell → collect_shopify_raw_task.delay()</text>
+  <text x="180" y="644" class="small">The .delay() call sends a message; it does not run the task inside this shell command.</text>
+  <path d="M900 663 V695" class="line"/>
+
+  <rect x="145" y="705" width="1510" height="102" rx="16" class="done"/>
+  <text x="180" y="744" class="head">B. Redis broker holds the task message</text>
+  <text x="180" y="777" class="body">Redis at localhost:6379/0 — Celery's queue between the command and the worker</text>
+  <path d="M900 807 V839" class="line"/>
+
+  <rect x="145" y="849" width="1510" height="112" rx="16" class="done"/>
+  <text x="180" y="889" class="head">C. Celery worker receives the message and calls the task</text>
+  <text x="180" y="923" class="code">backend/orders/tasks.py → collect_shopify_raw_task()</text>
+  <path d="M900 961 V993" class="line"/>
+
+  <rect x="145" y="1003" width="1510" height="112" rx="16" class="done"/>
+  <text x="180" y="1043" class="head">D. Task calls the raw-save function</text>
+  <text x="180" y="1077" class="code">collect_shopify_raw_task() → save_shopify_raw_response()</text>
+  <text x="1195" y="1077" class="small">backend/orders/shopify.py</text>
+  <path d="M900 1115 V1147" class="line"/>
+
+  <rect x="145" y="1157" width="1510" height="150" rx="16" class="done"/>
+  <text x="180" y="1197" class="head">E. Fetch the full Shopify response</text>
+  <text x="180" y="1231" class="code">save_shopify_raw_response() → get_orders_from_shopify(full_response=True)</text>
+  <text x="180" y="1264" class="body">Reads SHOPIFY_ACCESS_TOKEN from the worker environment; builds the mock-server URL and GET request.</text>
+  <text x="180" y="1292" class="body">urlopen(request, timeout=60) calls Shopify mock; JSON response is returned as the full payload.</text>
+  <path d="M900 1307 V1339" class="line"/>
+
+  <rect x="145" y="1349" width="1510" height="142" rx="16" class="done"/>
+  <text x="180" y="1389" class="head">F. Save raw JSON in MySQL and return its ID</text>
+  <text x="180" y="1423" class="code">ShopifyRawResponse.objects.create(payload=payload) → saved.pk</text>
+  <text x="180" y="1456" class="body">Model: backend/orders/models.py · table stores payload + fetched_at · task log showed success.</text>
+  <text x="180" y="1483" class="small">Task returned 2; your later .last().pk query returned 3, showing a newer raw row also exists.</text>
+  <path d="M900 1491 V1523" class="line"/>
+  <rect x="145" y="1533" width="1510" height="112" rx="16" class="done"/>
+  <text x="180" y="1573" class="head">G. The worker logs “succeeded”; the job is complete</text>
+  <text x="180" y="1607" class="body">This current Celery task saves the raw response only. It does not clean orders or calculate attribution.</text>
+
+  <rect x="55" y="1740" width="1690" height="630" rx="24" class="panel"/>
+  <text x="90" y="1785" class="section">2. Other code that exists today (separate from that job)</text>
+  <rect x="90" y="1820" width="510" height="240" rx="18" class="built"/>
+  <text x="118" y="1860" class="head">Shopify normalized-order method</text>
+  <text x="118" y="1900" class="code">sync_shopify_orders()</text>
+  <text x="118" y="1932" class="small">backend/orders/shopify.py</text>
+  <text x="118" y="1970" class="body">Fetches orders and update_or_create()s</text>
+  <text x="118" y="1998" class="body">ShopifyOrder rows (unique Shopify order ID).</text>
+  <text x="118" y="2030" class="small">Not called by collect_shopify_raw_task().</text>
+
+  <rect x="645" y="1820" width="510" height="240" rx="18" class="built"/>
+  <text x="673" y="1860" class="head">Meta + Google raw fetches</text>
+  <text x="673" y="1900" class="code">integrations/meta_ads.py</text>
+  <text x="673" y="1930" class="code">integrations/google_ads.py</text>
+  <text x="673" y="1970" class="body">Fetch and save methods exist; raw tables</text>
+  <text x="673" y="1998" class="body">are in integrations/models.py.</text>
+  <text x="673" y="2030" class="small">No Celery tasks currently call these methods.</text>
+
+  <rect x="1200" y="1820" width="510" height="240" rx="18" class="built"/>
+  <text x="1228" y="1860" class="head">Sync interval setting</text>
+  <text x="1228" y="1900" class="code">ShopifySyncSchedule</text>
+  <text x="1228" y="1930" class="small">orders/models.py · orders/admin.py</text>
+  <text x="1228" y="1970" class="body">Admin can store Manual / 2 / 6 /</text>
+  <text x="1228" y="1998" class="body">12 / 24 hour mode.</text>
+  <text x="1228" y="2030" class="small">Celery Beat does not read it yet.</text>
+
+  <rect x="90" y="2100" width="1620" height="205" rx="18" fill="#f7fafc" stroke="#8aa0b4" stroke-width="2"/>
+  <text x="120" y="2142" class="head">What the current web/API layer means</text>
+  <text x="120" y="2182" class="body">Django Admin is routed at /admin/ in backend/config/urls.py. /api/ includes backend/orders/urls.py,</text>
+  <text x="120" y="2212" class="body">but orders/urls.py is empty and orders/views.py has no API view yet. DRF is installed; dashboard endpoints are not built.</text>
+  <text x="120" y="2252" class="body">No React frontend files are present in the project yet. Analytics models/views are currently empty placeholders.</text>
+
+  <rect x="55" y="2405" width="1690" height="980" rx="24" class="panel"/>
+  <text x="90" y="2450" class="section">3. Intended end-to-end project flow (next stages)</text>
+  <text x="95" y="2495" class="small">Dashed amber boxes/arrows are future work; they are not happening automatically today.</text>
+
+  <rect x="90" y="2530" width="360" height="145" rx="18" class="planned"/>
+  <text x="116" y="2570" class="head">Celery Beat timer</text>
+  <text x="116" y="2605" class="body">Runs a periodic “check</text>
+  <text x="116" y="2633" class="body">what sync is due” task</text>
+  <text x="116" y="2661" class="small">Not configured yet</text>
+  <path d="M450 2602 H500" class="linePlanned"/>
+  <rect x="510" y="2530" width="360" height="145" rx="18" class="planned"/>
+  <text x="536" y="2570" class="head">Read saved schedule</text>
+  <text x="536" y="2605" class="body">Check ShopifySyncSchedule</text>
+  <text x="536" y="2633" class="body">mode and last-run time</text>
+  <text x="536" y="2661" class="small">Due-check task not built</text>
+  <path d="M870 2602 H920" class="linePlanned"/>
+  <rect x="930" y="2530" width="360" height="145" rx="18" class="planned"/>
+  <text x="956" y="2570" class="head">Queue the right job</text>
+  <text x="956" y="2605" class="body">If due, enqueue Shopify</text>
+  <text x="956" y="2633" class="body">raw collection task</text>
+  <text x="956" y="2661" class="small">Beat → Redis → worker</text>
+  <path d="M1290 2602 H1340" class="linePlanned"/>
+  <rect x="1350" y="2530" width="360" height="145" rx="18" class="planned"/>
+  <text x="1376" y="2570" class="head">Repeat on schedule</text>
+  <text x="1376" y="2605" class="body">2 / 6 / 12 / 24 hours</text>
+  <text x="1376" y="2633" class="body">or Manual only</text>
+  <text x="1376" y="2661" class="small">Meta + Google later reuse pattern</text>
+
+  <text x="95" y="2740" class="head">Reporting/data pipeline after collection</text>
+  <rect x="90" y="2770" width="385" height="175" rx="18" class="done"/>
+  <text x="116" y="2810" class="head">Source records</text>
+  <text x="116" y="2845" class="body">Shopify, Google Ads, Meta Ads</text>
+  <text x="116" y="2873" class="body">raw API response tables</text>
+  <text x="116" y="2911" class="small">Mock APIs; raw fetch/save exists</text>
+  <path d="M475 2857 H515" class="linePlanned"/>
+  <rect x="525" y="2770" width="385" height="175" rx="18" class="planned"/>
+  <text x="551" y="2810" class="head">Clean + standardize</text>
+  <text x="551" y="2845" class="body">Dates, currencies, order IDs;</text>
+  <text x="551" y="2873" class="body">one processed row per order</text>
+  <text x="551" y="2911" class="small">Partially supported by Shopify sync method</text>
+  <path d="M910 2857 H950" class="linePlanned"/>
+  <rect x="960" y="2770" width="330" height="175" rx="18" class="planned"/>
+  <text x="986" y="2810" class="head">Match attribution</text>
+  <text x="986" y="2845" class="body">First-party purchase events</text>
+  <text x="986" y="2873" class="body">+ click IDs (gclid/fbclid)</text>
+  <text x="986" y="2911" class="small">Attribution rules not built</text>
+  <path d="M1290 2857 H1330" class="linePlanned"/>
+  <rect x="1340" y="2770" width="370" height="175" rx="18" class="planned"/>
+  <text x="1366" y="2810" class="head">Serve the dashboard</text>
+  <text x="1366" y="2845" class="body">Django REST API → React UI</text>
+  <text x="1366" y="2873" class="body">Shopify vs Google vs Meta</text>
+  <text x="1366" y="2911" class="small">No API views or frontend yet</text>
+
+  <rect x="90" y="3010" width="1620" height="290" rx="18" fill="#eef3f7" stroke="#b8c7d4" stroke-width="2"/>
+  <text x="120" y="3055" class="head">The dashboard’s final comparison</text>
+  <text x="120" y="3100" class="body">• Shopify orders = store’s order records</text>
+  <text x="120" y="3135" class="body">• Google Ads claimed purchases = what Google reports</text>
+  <text x="120" y="3170" class="body">• Google first-party attributed orders = Shopify purchases matched to first-party evidence</text>
+  <text x="920" y="3100" class="body">• Meta Ads claimed purchases = what Meta reports</text>
+  <text x="920" y="3135" class="body">• Meta first-party attributed orders = Shopify purchases matched to first-party evidence</text>
+  <text x="920" y="3190" class="small">These metrics stay separate; totals alone do not prove the platforms counted the same orders.</text>
+
+  <text x="80" y="3420" class="small">Current verified milestone: a queued Shopify raw-response job completed and MySQL returned a saved row ID. Automatic scheduling, attribution, API reporting, and React remain future stages.</text>
+</svg>
