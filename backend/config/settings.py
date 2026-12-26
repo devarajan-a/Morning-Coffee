@@ -171,6 +171,23 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
+
 CELERY_BROKER_URL = os.environ.get(
     "CELERY_BROKER_URL",
     "redis://localhost:6379/0",
