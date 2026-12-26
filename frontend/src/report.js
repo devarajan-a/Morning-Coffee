@@ -1,3 +1,5 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+
 // The example is only used at /?preview=1. The dashboard reads Django by default.
 export const previewReport = {
   range: { start: '2026-12-14', end: '2026-12-20' },
@@ -39,7 +41,7 @@ export function count(value) {
 }
 
 async function fetchDay(date, signal) {
-  const response = await fetch('/api/analytics/first-party-summary/?date=' + date, { signal })
+  const response = await fetch(`${API_BASE_URL}/api/analytics/first-party-summary/?date=${date}`, { signal })
   if (!response.ok) throw new Error('Report request failed for ' + date)
   return response.json()
 }
